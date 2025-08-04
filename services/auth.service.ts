@@ -3,6 +3,8 @@ import ValidationException from "@/exception/ValidationException";
 import { CreateUserDto } from "@/types/user.type";
 import { generateToken } from "@/utils/jwt";
 import { deleteCache, setCache } from "@/utils/redis";
+import { MailService } from "@/services/mail.service";
+import { generateVerificationToken } from "@/utils/token";
 import bcrypt from "bcrypt";
 
 export const AuthService = {
@@ -12,7 +14,28 @@ export const AuthService = {
       throw new ValidationException("User already exists");
     }
 
-    const user = await UserRepository.createUser(data);
+    // Generate verification token
+    const verificationToken = generateVerificationToken();
+    const verificationExpires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+
+    const user = await UserRepository.createUser({
+      ...data,
+      emailVerificationToken: verificationToken,
+      emailVerificationExpires: verificationExpires,
+    });
+
+    // Send verification email
+    try {
+      await MailService.sendVerificationEmail(
+        user.email,
+        user.name,
+        verificationToken
+      );
+    } catch (error) {
+      console.error("Failed to send verification email:", error);
+      // Don't throw error here, user is still created
+    }
+
     return user;
   },
 
@@ -26,6 +49,13 @@ export const AuthService = {
     if (!isPasswordValid) {
       throw new ValidationException("Invalid password");
     }
+
+    if (!user.isEmailVerified) {
+      throw new ValidationException(
+        "Please verify your email before logging in"
+      );
+    }
+
     const token = generateToken({ email });
 
     await setCache(`token:${email}`, token, 60 * 60 * 24);
@@ -36,5 +66,62 @@ export const AuthService = {
 
   async logout(email: string) {
     await deleteCache(`token:${email}`);
+  },
+
+  async verifyEmail(token: string) {
+    const user = await UserRepository.findUserByVerificationToken(token);
+
+    if (!user) {
+      throw new ValidationException("Invalid verification token");
+    }
+
+    if (user.isEmailVerified) {
+      throw new ValidationException("Email is already verified");
+    }
+
+    if (
+      user.emailVerificationExpires &&
+      user.emailVerificationExpires < new Date()
+    ) {
+      throw new ValidationException("Verification token has expired");
+    }
+
+    await UserRepository.updateUser(user.id, {
+      isEmailVerified: true,
+      emailVerificationToken: null,
+      emailVerificationExpires: null,
+    });
+
+    return { message: "Email verified successfully" };
+  },
+
+  async resendVerificationEmail(email: string) {
+    const user = await UserRepository.findUserByEmail(email);
+
+    if (!user) {
+      throw new ValidationException("User not found");
+    }
+
+    if (user.isEmailVerified) {
+      throw new ValidationException("Email is already verified");
+    }
+
+    // Generate new verification token
+    const verificationToken = generateVerificationToken();
+    const verificationExpires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+
+    await UserRepository.updateUser(user.id, {
+      emailVerificationToken: verificationToken,
+      emailVerificationExpires: verificationExpires,
+    });
+
+    // Send verification email
+    await MailService.sendVerificationEmail(
+      user.email,
+      user.name,
+      verificationToken
+    );
+
+    return { message: "Verification email sent successfully" };
   },
 };

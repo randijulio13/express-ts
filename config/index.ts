@@ -21,6 +21,18 @@ const config = {
     database: process.env.DB_NAME,
     dialect: process.env.DB_DIALECT || "mysql",
   },
+
+  smtp: {
+    host: process.env.SMTP_HOST || "smtp.gmail.com",
+    port: parseInt(process.env.SMTP_PORT || "587"),
+    secure: false,
+    auth: {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS,
+    },
+  },
+
+  appName: process.env.APP_NAME || "Express TS App",
 };
 
 export default config;

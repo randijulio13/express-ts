@@ -6,6 +6,8 @@ const router = Router();
 
 router.post("/login", AuthController.login);
 router.post("/register", AuthController.register);
+router.get("/verify-email", AuthController.verifyEmail);
+router.post("/resend-verification", AuthController.resendVerificationEmail);
 
 router.use(authMiddleware);
 router.delete("/logout", AuthController.logout);

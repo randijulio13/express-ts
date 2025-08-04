@@ -3,7 +3,7 @@ import ValidationException from "@/exception/ValidationException";
 import { CreateUserDto } from "@/types/user.type";
 import { generateToken } from "@/utils/jwt";
 import { deleteCache, setCache } from "@/utils/redis";
-import { MailService } from "@/services/mail.service";
+import { JobService } from "@/services/job.service";
 import { generateVerificationToken } from "@/utils/token";
 import bcrypt from "bcrypt";
 
@@ -24,15 +24,15 @@ export const AuthService = {
       emailVerificationExpires: verificationExpires,
     });
 
-    // Send verification email
+    // Send verification email via job queue
     try {
-      await MailService.sendVerificationEmail(
+      await JobService.addEmailVerificationJob(
         user.email,
         user.name,
         verificationToken
       );
     } catch (error) {
-      console.error("Failed to send verification email:", error);
+      console.error("Failed to add verification email job:", error);
       // Don't throw error here, user is still created
     }
 
@@ -115,8 +115,8 @@ export const AuthService = {
       emailVerificationExpires: verificationExpires,
     });
 
-    // Send verification email
-    await MailService.sendVerificationEmail(
+    // Send verification email via job queue
+    await JobService.addEmailVerificationJob(
       user.email,
       user.name,
       verificationToken

@@ -20,6 +20,7 @@ app.use("/*splat", (_: Request, res: Response) => {
 
 const server = app.listen(port, () => {
   console.log(`Server is running on port ${port}`);
+  console.log(`🚀 To start job workers, run: npm run worker:dev`);
 });
 
 server.on("error", (err: Error & { code?: string }) => {

@@ -1,3 +1,6 @@
+import { JobService } from "./job.service.js";
+import { generateVerificationToken } from "../utils/token.js";
+
 const users = [
   { id: 1, name: "John Doe", email: "john@example.com" },
   { id: 2, name: "Jane Smith", email: "jane@example.com" },
@@ -36,5 +39,21 @@ export const UserService = {
     return new Promise((resolve) => {
       setTimeout(() => resolve(newUser), 100);
     });
+  },
+
+  async requestPasswordReset(email: string): Promise<{ message: string }> {
+    const user = users.find((u) => u.email === email);
+
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    // Generate reset token
+    const resetToken = generateVerificationToken();
+
+    // Add password reset job to queue
+    await JobService.addPasswordResetJob(user.email, user.name, resetToken);
+
+    return { message: "Password reset email sent successfully" };
   },
 };

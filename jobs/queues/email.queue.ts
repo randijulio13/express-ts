@@ -15,12 +15,25 @@ export const emailQueue = new Queue("email", {
   },
 });
 
-// Job types for email queue
-export interface EmailJobData {
-  type: "verification" | "password-reset";
-  email: string;
-  name: string;
-  token: string;
-}
+export const getEmailQueueStats = async () => {
+  const waiting = await emailQueue.getWaiting();
+  const active = await emailQueue.getActive();
+  const completed = await emailQueue.getCompleted();
+  const failed = await emailQueue.getFailed();
+
+  return {
+    waiting: waiting.length,
+    active: active.length,
+    completed: completed.length,
+    failed: failed.length,
+  };
+};
+
+// Clean completed and failed jobs
+export const cleanEmailQueue = async () => {
+  await emailQueue.clean(1000 * 60 * 60 * 24, "completed" as any); // Clean jobs older than 24 hours
+  await emailQueue.clean(1000 * 60 * 60 * 24, "failed" as any); // Clean failed jobs older than 24 hours
+  console.log("Email queue cleaned");
+};
 
 export default emailQueue;

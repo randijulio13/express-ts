@@ -2,7 +2,7 @@ import { emailWorker } from "@/jobs/workers/email.worker";
 
 // Start all workers
 export const startWorkers = () => {
-  console.log("Starting BullMQ workers...");
+  console.log("🚀 Starting BullMQ workers...");
 
   // Email worker is already started when imported
   console.log("✅ Email worker started");
@@ -21,4 +21,4 @@ export const startWorkers = () => {
   });
 };
 
-export default startWorkers;
+startWorkers();

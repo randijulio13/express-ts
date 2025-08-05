@@ -33,6 +33,8 @@ const config = {
   },
 
   appName: process.env.APP_NAME || "Express TS App",
+  frontendUrl: process.env.FRONTEND_URL || "http://localhost:3000",
+  appSecret: process.env.APP_SECRET || "app-secret",
 };
 
 export default config;

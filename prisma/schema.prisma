@@ -9,13 +9,11 @@ datasource db {
 }
 
 model User {
-  id                       String    @id @default(uuid())
-  name                     String
-  email                    String    @unique
-  password                 String
-  isEmailVerified          Boolean   @default(false)
-  emailVerificationToken   String?
-  emailVerificationExpires DateTime?
-  createdAt                DateTime  @default(now())
-  updatedAt                DateTime  @updatedAt
+  id              String    @id @default(uuid())
+  name            String
+  email           String    @unique
+  password        String
+  emailVerifiedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 }

@@ -4,11 +4,9 @@ import { loginSchema, registerSchema } from "@/validators/user.validator";
 import { z } from "zod";
 
 const verifyEmailSchema = z.object({
-  token: z.string().min(1, "Token is required"),
-});
-
-const resendVerificationSchema = z.object({
-  email: z.string().email("Invalid email format"),
+  id: z.string().min(1, "ID is required"),
+  expires: z.string().min(1, "Expires is required"),
+  signature: z.string().min(1, "Signature is required"),
 });
 
 const AuthController = {
@@ -86,29 +84,7 @@ const AuthController = {
         return;
       }
 
-      const result = await AuthService.verifyEmail(data.token);
-      res.json(result);
-    } catch (error) {
-      next(error);
-      return;
-    }
-  },
-
-  async resendVerificationEmail(
-    req: Request,
-    res: Response,
-    next: NextFunction
-  ): Promise<void> {
-    try {
-      const { error, data } = resendVerificationSchema.safeParse(req.body);
-      if (error) {
-        res
-          .status(400)
-          .json({ errors: error.issues.map((issue) => issue.message) });
-        return;
-      }
-
-      const result = await AuthService.resendVerificationEmail(data.email);
+      const result = await AuthService.verifyEmail(data.id);
       res.json(result);
     } catch (error) {
       next(error);

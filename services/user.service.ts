@@ -1,5 +1,5 @@
-import { JobService } from "./job.service.js";
-import { generateVerificationToken } from "../utils/token.js";
+import { JobService } from "@/services/job.service";
+import { generateVerificationToken } from "@/utils/token";
 
 const users = [
   { id: 1, name: "John Doe", email: "john@example.com" },

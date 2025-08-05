@@ -14,8 +14,6 @@ const UserRepository = {
       data: {
         ...data,
         password: hashedPassword,
-        emailVerificationToken: data.emailVerificationToken,
-        emailVerificationExpires: data.emailVerificationExpires,
       },
     });
   },
@@ -28,7 +26,7 @@ const UserRepository = {
         name: true,
         email: true,
         password: true,
-        isEmailVerified: true,
+        emailVerifiedAt: true,
       },
     });
   },
@@ -41,21 +39,13 @@ const UserRepository = {
     return prisma.user.findUnique({ where: { id } });
   },
 
-  async findUserByVerificationToken(token: string) {
-    return prisma.user.findFirst({
-      where: { emailVerificationToken: token },
-    });
-  },
-
   async updateUser(
     id: string,
     data: Partial<{
       name: string;
       email: string;
       password: string;
-      isEmailVerified: boolean;
-      emailVerificationToken: string | null;
-      emailVerificationExpires: Date | null;
+      emailVerifiedAt: Date;
     }>
   ) {
     return prisma.user.update({
